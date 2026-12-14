@@ -43,7 +43,7 @@ fun main() {
 
 ##### 类型检测 智能类型转换
 
-![](kotlin-object-generic/2021-08-21_9.11.39_convert.png)
+编译器能确认 `is` 检查成立、且被检查的值保持稳定时，就会在对应分支中把它当作检查通过的类型。例如，下面的 `p is LuxuryProduct` 成立后可以直接调用 `p.special()`。
 
 ```kotlin
 println(p is Product)
@@ -74,7 +74,7 @@ Object关键字有三种方式
 
 2. 对象表达式
 
-   ![](kotlin-object-generic/2021-08-21_9.30.54_expression.png)
+   只在一处需要某个类的变体时，可以用对象表达式创建匿名子类的实例，并在表达式中重写成员，省去单独给子类命名的步骤。每次执行这个对象表达式都会创建一个实例。
 
    ```kotlin
    open class Player {
@@ -92,7 +92,7 @@ Object关键字有三种方式
 
 3. 伴生对象
 
-   ![](kotlin-object-generic/2021-08-21_9.40.03_companion.png)
+   在类定义内部用 `companion object` 声明伴生对象，可以把共享的属性或函数放在与这个类关联的对象里。一个类只能声明一个伴生对象。
 
    ```kotlin
    /**
@@ -118,7 +118,7 @@ Object关键字有三种方式
 
 ##### 嵌套类 
 
-![](kotlin-object-generic/2021-08-21_9.47.48_innerclass.png)
+当一个类只在另一个类中有用时，可以把它定义在后者内部。这样的嵌套类让两个关系密切的类型在代码中保持在一起。
 
 
 
@@ -172,11 +172,15 @@ class Outer {
 
 ##### 数据类
 
-![](kotlin-object-generic/2021-08-21_9.52.32_data.png)
+数据类专门用于保存数据。编译器可以根据主构造函数里声明的属性生成 `toString()`、`equals()` 和 `hashCode()`。这样打印对象时能看到属性值，用 `==` 比较两个实例时也能按这些属性判断是否相等。
 
 ##### 数据类使用条件
 
-![](kotlin-object-generic/2021-08-21_11.01.56_data_condition.png)
+经常需要比较、复制或打印内容的简单对象适合用数据类表示。声明数据类有三个条件：
+
+1. 主构造函数至少有一个参数。
+2. 主构造函数的每个参数都必须用 `val` 或 `var` 声明为属性。
+3. 数据类不能使用 `abstract`、`open`、`sealed` 或 `inner` 修饰符。
 
 
 
@@ -221,7 +225,7 @@ fun main() {
 
 ##### Copy
 
-![](kotlin-object-generic/2021-08-21_10.00_copy.png)
+数据类提供 `copy()`。例如，要从已有的 `Student` 创建另一个实例，只改名字，可以在调用 `copy` 时给 `name` 传入新值，其余主构造函数属性沿用原值。
 
 
 
@@ -263,7 +267,7 @@ fun main() {
 
 ##### 解构声明
 
-![](kotlin-object-generic/2021-08-21_10.13.25_component.png)
+解构声明会按顺序调用 `component1()`、`component2()` 等函数，每个函数返回一个属性的值。对于数据类，编译器按主构造函数中属性的声明顺序生成对应的组件函数。
 
 1. 普通类
 
@@ -305,7 +309,15 @@ fun main() {
 
 如果要将内置运算符应用在自定义类身上，你必须重写运算符函数，告诉编译器该如何操作自定义类
 
-![](kotlin-object-generic/2021-08-21_10.24.07_overload.png)
+| 操作符 | 函数名 | 作用 |
+| --- | --- | --- |
+| `+` | `plus` | 将两个操作数相加，返回结果。 |
+| `+=` | `plusAssign` | 将右边的值加到左边的对象中。 |
+| `==` | `equals` | 判断两个值是否相等，返回布尔值。 |
+| `>` | `compareTo` | 检查比较结果是否大于零，判断左边是否大于右边。 |
+| `[]` | `get` | 读取指定位置的元素。 |
+| `..` | `rangeTo` | 用两个端点构造区间。 |
+| `in` | `contains` | 判断右边的对象是否包含左边的元素。 |
 
 
 
@@ -375,13 +387,30 @@ fun main() {
 
 可以用来表示一组子类型的闭集，枚举类就是一种简单的ADT
 
-![](kotlin-object-generic/2021-08-21_10.40.31_enum_data.png)
+```kotlin
+enum class LicenseStatus {
+    UNQUALIFIED,
+    LEARNING,
+    QUALIFIED;
+}
+
+class Driver(var status: LicenseStatus) {
+    fun checkLicense(): String {
+        // 不用使用 else 语句，且编译器会帮你检查代码处理是否有遗漏
+        return when (status) {
+            LicenseStatus.UNQUALIFIED -> "没资格"
+            LicenseStatus.LEARNING -> "在学"
+            LicenseStatus.QUALIFIED -> "有资格"
+        }
+    }
+}
+```
 
 
 
 ##### 密封类
 
-![](kotlin-object-generic/2021-08-21_10.42.08_closure_sealed.png)
+密封类（`sealed class`）可以表示更复杂的代数数据类型（ADT）。它用一组已知的子类型表示不同情况，每个子类型还可以保存自己的数据。原图给出的是直接子类与密封类写在同一文件的规则。当前 Kotlin 允许直接子类分布在同一包、同一模块的不同文件中。[Kotlin 密封类文档](https://kotlinlang.org/docs/sealed-classes.html)
 
 
 
@@ -420,7 +449,7 @@ fun main() {
 
 ##### 接口
 
-![](kotlin-object-generic/2021-08-22_9.59.22_interface.png)
+类实现接口中声明的属性和函数时，要用 `override` 标出对应成员。接口里的函数默认可以被重写，声明时可以省略 `open`。
 
 
 
@@ -473,7 +502,7 @@ class Car(_name:String,override  var wheels:Int=4):Movable{
 
 抽象类
 
-![](kotlin-object-generic/2021-08-22_10.13.48_abstract.png)
+用 `abstract` 声明抽象类。类中可以同时包含有具体实现的函数和只有签名的抽象函数，后者由具体子类实现。
 
 ```kotlin
 abstract class Gun(val range: Int) {
@@ -498,7 +527,7 @@ class AK47(val price: Int) : Gun(range = 500){
 
 ##### 定义泛型类
 
-![](kotlin-object-generic/2021-08-22_10.25.51_generics.png)
+在 `MagicBox<T>` 中，尖括号里的 `T` 代表装入盒子的元素类型。主构造函数接收 `item: T`，再把它赋给同样为 `T` 类型的 `subject` 属性。原图将该属性描述为私有，下面的代码用 `protected`，子类也可以访问。
 
 magicBox1.kt
 
@@ -515,7 +544,7 @@ fun main() {
 }
 ```
 
-![](kotlin-object-generic/2021-08-22_20.30.09_notice.png)
+类型参数可以用字母或单词命名。`T` 取自英文 type，是多种语言沿用的惯例。表达通用类型时，沿用这个名字方便读者识别。
 
 
 
@@ -802,7 +831,7 @@ class AmericanPeople : Consumer<Burger>{
 
 ##### Out生产
 
-##### ![](kotlin-object-generic/2021-08-22_11.08.36_out.png)
+当类型参数 `T` 用于输出时，可以声明为 `out T`，表示协变。这样的类或接口是生产者（producer），例如下面的 `product()` 返回一个 `T`。
 
 ```kotlin
 interface Production<out T> {
@@ -850,13 +879,16 @@ public class GenericTypeTest {
 }
 ```
 
-![](kotlin-object-generic/2021-08-22_11.37.32_why_inout.png)
+外圈 `SuperType` 包含内圈 `SubType`，表示子类型的值也属于父类型。两支箭头表示泛型对象可赋值的方向：
+
+- `Out` 从内圈指向外圈。需要生产父类型的地方，可以使用生产子类型的对象。
+- `In` 从外圈指向内圈。需要消费子类型的地方，可以使用能消费父类型的对象。
 
 ##### In 输入
 
 
 
-![](kotlin-object-generic/2021-08-22_11.11.09_IN.png)
+当类型参数 `T` 用于输入时，可以声明为 `in T`，表示逆变。这样的类或接口是消费者（consumer），例如下面的 `consume(item: T)` 接收一个 `T`。
 
 
 
@@ -894,7 +926,7 @@ fun main(){
 
 
 
-![](kotlin-object-generic/2021-08-22_reified.png)
+普通泛型参数 `T` 的具体类型在运行时会被擦除，因此不能直接用 `is T` 做类型检查。需要在函数体中检查调用处传入的类型时，可以在内联函数上把类型参数声明为 `reified T`。
 
 ```kotlin
 

@@ -10,7 +10,7 @@ categories: Kotlin
 
 ### 拓展函数
 
-![](kotlin-ext-func/2021-08-22_1.26.04_expand.png)
+扩展可以给自定义类以及 `List`、`String` 等标准库类型增加调用方式。即使拿不到类的源码，或者类没有用 `open` 修饰、无法继承，也可以在类定义外声明扩展。
 
 ```kotlin
 //给字符串追加若干个 !
@@ -38,7 +38,7 @@ https://www.kotlincn.net/docs/reference/type-aliases.html
 
 ##### 泛型拓展函数
 
-![](kotlin-ext-func/2021-08-22_1.42.27_generic_extends.png)
+泛型扩展函数用类型参数表示接收者，因此同一个扩展可以用于多种类型，同时保留接收者的类型信息。
 
 ```kotlin
 //给字符串追加若干个 !
@@ -116,7 +116,7 @@ fun main() {
 
 ##### Infix
 
-![2021-08-22_2.48.05_infix](kotlin-ext-func/2021-08-22_2.48.05_infix.png)
+只有一个值参数的成员函数或扩展函数，可以用 `infix` 声明中缀调用。调用时，接收者、函数名和参数之间用空格隔开，省去点号和参数两侧的括号。
 
 ```kotlin
 infix fun String?.printWithDefault(default:String) =print(this ?: default) //null打印默认值,不为null 打印自身
@@ -170,7 +170,7 @@ fun main() {
 }
 ```
 
-![2021-08-22_3.00.52_extent](kotlin-ext-func/2021-08-22_3.00.52_extent.png)
+Kotlin 标准库的许多功能由扩展函数和扩展属性实现。包含这些扩展的文件常用类型名的复数形式命名，例如 `Sequences.kt`、`Ranges.kt` 和 `Maps.kt`。
 
 
 
@@ -294,23 +294,23 @@ inline fun <reified T : RpcRequest, reified R : RpcResult, reified E : RpcTask> 
 
 ### 函数式编程
 
-![](kotlin-ext-func/2021-08-22_3.34.23_DSL.png)
+领域特定语言（DSL）可以用带接收者的 Lambda 设计 API。接收者提供当前领域的函数和属性，使用者在 Lambda 中直接调用这些函数、读取或配置属性。
 
-![2021-08-22_3.39.01_math_func](kotlin-ext-func/2021-08-22_3.39.01_math_func.png)
+函数式编程起源于数学中的 λ 演算。高阶函数可以接收函数作为参数，也可以返回函数。处理集合时，可以把多个简单的高阶函数串起来，逐步得到复杂计算的结果。Kotlin 支持在同一程序中结合函数式和面向对象的写法。
 
 函数类别
 
-![2021-08-22_3.43.38_qualify](kotlin-ext-func/2021-08-22_3.43.38_qualify.png)
+集合上的函数式操作可以按用途分为变换（transform）、过滤（filter）和合并（combine）。每个函数完成一个步骤，再把结果交给下一个函数，多步组合起来得到最终结果。
 
 
 
 ##### Map变换
 
-![2021-08-22_3.49.42_convert](kotlin-ext-func/2021-08-22_3.49.42_convert.png)
+变换函数遍历集合，把传入的转换函数应用于每个元素，生成结果集合，供后续操作使用。常见的变换函数有 `map` 和 `flatMap`。
 
 
 
-![2021-08-22_3.50.14_map](kotlin-ext-func/2021-08-22_3.50.14_map.png)
+`map` 遍历接收者集合，对每个元素调用转换函数，并把每次调用的结果按顺序放进新集合。这个集合可以继续作为下一个函数的输入。
 
 
 
@@ -326,9 +326,9 @@ println(animals)
 println(banies)
 ```
 
-![2021-08-22_3.59.20_map1](kotlin-ext-func/2021-08-22_3.59.20_map1.png)
+这里的 `map` 将转换结果放入新集合，原集合保留原有内容。链上的函数依次接收上一步的结果，因此可以连续处理数据，省去反复给同一变量赋值的步骤。
 
-![2021-08-22_3.59.53_map2](kotlin-ext-func/2021-08-22_3.59.53_map2.png)
+`map` 的每个输入元素对应一个输出元素。新集合与原集合的元素个数相同，元素类型可以不同。
 
 ```kotlin
 val animalsLength = animals.map { it.length }
@@ -350,7 +350,7 @@ println(result)
 
 ##### 过滤
 
-![2021-08-22_4.07.58_filter](kotlin-ext-func/2021-08-22_4.07.58_filter.png)
+过滤函数接收一个返回布尔值的判断函数（predicate），逐个检查集合元素。对 `filter` 来说，判断结果为 `true` 的元素进入新集合，为 `false` 的元素被跳过。
 
 ```kotlin
 val result = listOf("Jack","Jimmy","Rose","Tom").filter {
@@ -373,7 +373,7 @@ println(redItems)
 
 
 
-![2021-08-22_4.56](kotlin-ext-func/2021-08-22_4.56.png)
+素数是大于 1、只有 1 和自身两个正因数的整数。查找素数时，可以把检查整除条件、过滤候选数等步骤分别交给简单函数，再组合这些函数得到结果。
 
 
 
@@ -436,11 +436,11 @@ println("Find value: $foldedValue")
 
 ##### 序列
 
-![2021-08-28_9.38.16_Sequence](kotlin-ext-func/2021-08-28_9.38.16_Sequence.png)
+序列（`Sequence`）按需产生元素，无须预先给所有元素建立索引或记录总数。如果数据源可以一直产生新元素，序列就可以是无限的。
 
 
 
-![2021-08-28_9.56.02_generateSequence](kotlin-ext-func/2021-08-28_9.56.02_generateSequence.png)
+`generateSequence` 可以接收一个初始种子和一个计算后继值的函数。种子是序列的起点。遍历时，每当需要下一个元素，就把当前值交给该函数，由它决定接下来产生什么值。
 
 
 
@@ -472,7 +472,7 @@ fun main() {
 
 ##### 互操作性与可空性
 
-![2021-08-28_10.06.35_null](kotlin-ext-func/2021-08-28_10.06.35_null.png)
+从 Kotlin 调用 Java 方法时，要留意返回值的可空性。Java 方法即使声明返回 `String`，也可能返回 `null`，调用处需要考虑这种情况。
 
 
 
@@ -538,7 +538,7 @@ fun makeProclamation() = "Greetings , beast!"
 
 ##### @JvmField
 
-![2021-08-28_10.54.47_field](kotlin-ext-func/2021-08-28_10.54.47_field.png)
+示例中的 Kotlin 属性 `spells` 默认通过 `getSpells()` 供 Java 读取。给属性加上 `@JvmField` 后，Java 调用者就能直接访问对应字段。
 
 ```java
 class SpellBook {
@@ -631,7 +631,7 @@ int maxSpellCount = SpellBook.MAX_SPELL_COUNT;
 
 ##### @Throws
 
-![2021-08-29_11.46.25_throwable](kotlin-ext-func/2021-08-29_11.46.25_throwable.png)
+如果提供给 Java 的 Kotlin API 可能抛出受检异常，可用 `@Throws` 声明异常类型。这样 Java 调用者就能从方法签名获知需要捕获或继续声明的异常。
 
 ​	
 
@@ -732,7 +732,7 @@ try {
 
 ##### Function
 
-![2021-08-29_12.13.48_function](kotlin-ext-func/2021-08-29_12.13.48_function.png)
+函数类型和 Lambda 让组件可以传递和调用一段行为。Kotlin 的函数类型用 `->` 表示参数和返回值的关系。Java 8 之前没有 Lambda 语法。从 Java 一侧看，常见的 Kotlin 函数类型对应 `Function0` 到 `Function22` 这 23 个接口，数字表示参数个数。每个接口都提供 `invoke` 方法，用来传入参数并调用函数。
 
 ```kotlin
 //添加一个translator的函数，接收一个字符串

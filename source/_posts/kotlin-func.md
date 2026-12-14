@@ -16,7 +16,16 @@ https://www.jianshu.com/p/8eb0623f08c6
 
 ##### Kotlin内置数据类型
 
-![](kotlin-func/2021-08-19_datatype.png)
+| 类型 | 描述 | 示例 |
+| --- | --- | --- |
+| `String` | 字符串 | `"Hello World"` |
+| `Char` | 单字符 | `'A'` |
+| `Boolean` | 布尔值 | `true`、`false` |
+| `Int` | 整数 | `5` |
+| `Double` | 小数 | `3.14` |
+| `List` | 有序元素集合，可重复 | `1, 8, 10` 或 `"Jack", "rose", "Jack"` |
+| `Set` | 无重复元素的集合 | `"Jack", "Jason", "Jacky"` |
+| `Map` | 键值对集合 | `"small" to 5, "medium" to 8, "large" to 9` |
 
 
 
@@ -186,7 +195,7 @@ println(totalS)
 
 
 
-![20220710150716](kotlin-func/20220710150716.jpg)
+函数也有类型，由参数类型和返回值类型决定。可以把 Lambda 赋给函数类型的变量，再像传递其他值一样传递它。Lambda 体中最后一个表达式的结果会自动成为返回值。
 
 
 
@@ -215,7 +224,18 @@ println(totalS)
 
 ##### 匿名函数参数
 
-![20220710151319](kotlin-func/20220710151319.jpg)
+Lambda 可以有零个、一个或多个参数。函数类型写明参数类型和返回值类型，参数名写在 Lambda 的 `->` 前面。
+
+```kotlin
+val blessingFunction: (String) -> String = { name ->
+    val holiday = "New Year."
+    "$name, Happy $holiday"
+}
+
+println(blessingFunction("Jack"))
+```
+
+图中的第一条箭头把 `name` 连到函数类型左侧的 `String`，表示它接收字符串参数。第二条把最后一行的字符串表达式连到右侧的 `String`，表示该表达式提供返回值。
 
 
 
@@ -369,7 +389,7 @@ showOnBoard("小玩具") { goodsName: String, hour: Int ->
 
 类似于宏替换
 
-![](kotlin-func/2021-08-20_lambda_inline.png)
+在 JVM 上，把 Lambda 作为函数对象传递可能带来对象分配和调用开销。对适合内联的高阶函数使用 `inline`，编译器可以把函数体和传入的 Lambda 代码展开到调用处，省去相应的函数对象。递归调用无法这样无限展开，因此递归函数不能用这种方式内联。
 
 
 
@@ -514,7 +534,7 @@ kotlin中的lambda就是闭包,上面
 2. { goodsName: String ->  "${currentYear}年, 双11 ${goodsName}促销倒计时: $hour 小时}  也在configDiscountWords()定义
 3.  2 引用了currentYear,hour变量. 所以形成闭包
 
-<img src="kotlin-func/2021-08-20_Closure.png" style="zoom:66%;" />
+从外向内，四层作用域依次是全局、`function 1`、`function 2` 和 `function 3`。箭头由内指向外，表示内层函数可以沿定义位置访问外层作用域中的变量。例如，`function 3` 可以使用 `function 2` 和 `function 1` 中对它可见的变量，这就是理解闭包捕获变量的起点。
 
 https://www.bilibili.com/video/BV1wf4y1s7TG?p=34&spm_id_from=pageDriver
 
@@ -524,7 +544,7 @@ https://www.bilibili.com/video/BV1wf4y1s7TG?p=34&spm_id_from=pageDriver
 
 
 
-![20220710163428](kotlin-func/20220710163428.jpg)
+函数类型可以把一段行为赋给变量，或作为参数交给另一个函数，从而减少样板代码。Java 中可以用匿名内部类实现接口来传递行为，Java 8 也支持用 Lambda 表达式实现函数式接口。
 
 
 
@@ -633,7 +653,15 @@ class UnskilledException : IllegalArgumentException("操作不当")
 
 kotlin标准库 提供了一些便利函数，使用这些内置函数，可以跑出带自定义信息的异常，这些便利函数叫做先决条件函数。也可以用它定义先决条件，条件必须满足，目标代码才能执行。
 
-<img src="kotlin-func/2021-08-21_kotlin_suggest.png" style="zoom:50%;" />
+| 函数 | 条件与结果 |
+| --- | --- |
+| `checkNotNull(value)` | 值为 `null` 时抛出 `IllegalStateException`，否则返回非空值。 |
+| `require(condition)` | 条件为 `false` 时抛出 `IllegalArgumentException`。 |
+| `requireNotNull(value)` | 值为 `null` 时抛出 `IllegalArgumentException`，否则返回非空值。 |
+| `error(message)` | 抛出带指定消息的 `IllegalStateException`。 |
+| `assert(condition)` | 在 JVM 上启用断言（`-ea`）后，条件为 `false` 时抛出 `AssertionError`。 |
+
+原图把 `requireNotNull` 的异常写成了 `IllegalStateException`，把 `error` 写成了空值检查，并将断言错误拼作 `AssertError`。上表按 Kotlin 标准库修正了这三项。[requireNotNull](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/require-not-null.html) · [error](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/error.html) · [assert](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/assert.html)
 
 ```kotlin
 fun checkOperation(number: Int?) {
@@ -744,7 +772,14 @@ str1.forEach {
 
 kotlin所有的数字类型都是有符号的，也就是既可以表示正数，也可以表示负数。
 
-![](kotlin-func/2021-08-21_data_type.png)
+| 类型 | 位数 | 最大值 | 最小值（浮点类型列出最小正值） |
+| --- | --- | --- | --- |
+| `Byte` | 8 | 127 | -128 |
+| `Short` | 16 | 32767 | -32768 |
+| `Int` | 32 | 2147483647 | -2147483648 |
+| `Long` | 64 | 9223372036854775807 | -9223372036854775808 |
+| `Float` | 32 | 3.4028235E38 | 1.4E-45 |
+| `Double` | 64 | 1.7976931348623157E308 | 4.9E-324 |
 
 
 
@@ -907,7 +942,7 @@ println(fileContents)
 
 
 
-![](kotlin-func/2021-08-21_takeif.png)
+`takeIf` 把接收者传给 Lambda。条件为 `true` 时返回接收者本身，为 `false` 时返回 `null`。当赋值或后续操作取决于某个条件时，可以直接在对象上调用 `takeIf`，再用它的返回值继续操作。
 
 
 

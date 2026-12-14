@@ -16,7 +16,7 @@ List.kt
 
 ##### List创建与元素获取
 
-![](kotlin-collection-class/2021-08-21_getelseif.png)
+`getOrElse` 接受索引和一个提供默认值的 Lambda。索引越界时，它调用 Lambda 取得替代值。`getOrNull` 也能安全取值，越界时返回 `null`。
 
 ```kotlin
 val list = listOf("girl1", "girl2", "girl3")
@@ -29,7 +29,7 @@ println(list.getOrNull(3) ?: "Unknown")
 
 ##### 可变列表
 
-![](kotlin-collection-class/2021-08-21_16-57-45_mutable.png)
+支持修改内容的列表叫可变列表，可用 `mutableListOf` 创建。用 `toList()` 可以得到只读列表，用 `toMutableList()` 可以得到可修改的列表。
 
 
 
@@ -47,7 +47,7 @@ mutableList.toList() // 可变转不可变
 
 ##### mutator函数
 
-![](kotlin-collection-class/2021-08-21_17-01-19_mutaber.png)
+能修改列表内容的函数统称为 mutator。可变列表支持用 `+=` 添加元素、用 `-=` 删除元素，也可以用 Lambda 指定条件，删除符合条件的元素。
 
 ```kotlin
 mutableList += "John"
@@ -127,7 +127,16 @@ val array = arrayOf(File("xxx"), File("yyyy"))
 
 
 
-![](kotlin-collection-class/2021-08-21_17-32-32_array.png)
+| 数组类型 | 创建函数 |
+| --- | --- |
+| `IntArray` | `intArrayOf` |
+| `DoubleArray` | `doubleArrayOf` |
+| `LongArray` | `longArrayOf` |
+| `ShortArray` | `shortArrayOf` |
+| `ByteArray` | `byteArrayOf` |
+| `FloatArray` | `floatArrayOf` |
+| `BooleanArray` | `booleanArrayOf` |
+| `Array` | `arrayOf` |
 
 
 
@@ -135,7 +144,12 @@ val array = arrayOf(File("xxx"), File("yyyy"))
 
 
 
-![](kotlin-collection-class/2021-08-21_17-51-48_map_read.png)
+| 读取方式 | 取值行为 |
+| --- | --- |
+| `map[key]` | 读取键对应的值，缺少该键时返回 `null`。 |
+| `getValue` | 读取键对应的值，普通 Map 缺少该键时抛出异常。 |
+| `getOrElse` | 读取键对应的值，缺少该键或值为 `null` 时调用 Lambda 计算默认值。 |
+| `getOrDefault` | 读取键对应的值，缺少该键时返回传入的默认值。 |
 
 ##### map获取
 
@@ -173,7 +187,7 @@ println(mutableMap)
 
 ### 定义类
 
-![](kotlin-collection-class/2021-08-211_8-32-51_field_class.png)
+属性通过 getter 读取，`var` 属性还可以通过 setter 赋值。对于需要存储值的属性，Kotlin 可以生成支持字段，默认访问器负责读写它。如果需要控制读写行为，可以自定义访问器，在访问器内部用 `field` 引用这个字段。
 
 ```kotlin
 Class Player{
@@ -403,11 +417,57 @@ public Student4(@NotNull String _name) {  //调用这个构造方法
 }
 ```
 
-![](kotlin-collection-class/2021-08-21_20-07-53_class_init_order.png)
+原图左侧是 Kotlin 的 `Student`，右侧是对应的 Java 反编译片段。这个例子将 `subject` 设为 `"math"`。
+
+```kotlin
+class Student(_name: String, val age: Int) {
+    var name = _name
+    var score = 10
+    private val hobby = "music"
+    val subject: String
+
+    init {
+        println("initializing student")
+        subject = "math"
+    }
+
+    constructor(_name: String) : this(_name, 10) {
+        score = 20
+    }
+}
+```
+
+```java
+public Student(@NotNull String _name, int age) {
+    Intrinsics.checkParameterIsNotNull(_name, "_name");
+    super();
+    this.age = age;
+    this.name = _name;
+    this.score = 10;
+    this.hobby = "music";
+    String var3 = "initializing student";
+    boolean var4 = false;
+    System.out.println(var3);
+    this.subject = "math";
+}
+
+public Student(@NotNull String _name) {
+    Intrinsics.checkParameterIsNotNull(_name, "_name");
+    this(_name, 10);
+    this.score = 20;
+}
+```
+
+四条连线分别标出初始化的顺序：
+
+1. 主构造函数的 `val age` 对应 `this.age = age`。
+2. 类体中 `name`、`score`、`hobby` 的初始值依次写入字段，此时 `score` 为 `10`。
+3. `init` 块打印 `initializing student`，随后给 `subject` 赋值。
+4. 只传名字时，次构造函数先委托给主构造函数。前面三步完成后，它才把 `score` 改为 `20`。
 
 ##### 延迟初始化
 
-![](kotlin-collection-class/2021-08-21_8.18.35_lateinit.png)
+用 `lateinit` 声明属性，意味着调用方需要保证在读取前完成初始化。在能访问该属性支持字段的位置，可以用属性引用的 `isInitialized` 检查它是否已经初始化。
 
 ```kotlin
 class Player4 {
